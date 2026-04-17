@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>記事本小遊戲 - 圈圈叉叉</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f0f0f0; }
+        h1 { color: #333; }
+        .board { display: grid; grid-template-columns: repeat(3, 100px); grid-gap: 5px; margin-top: 20px; }
+        .cell { width: 100px; height: 100px; background-color: #fff; border: 2px solid #333; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; cursor: pointer; }
+        .cell:hover { background-color: #eee; }
+        .cell.taken { cursor: not-allowed; }
+        #status { margin-top: 20px; font-size: 20px; font-weight: bold; }
+        button { margin-top: 20px; padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #4CAF50; color: white; border: none; border-radius: 5px; }
+        button:hover { background-color: #45a049; }
+    </style>
+</head>
+<body>
+
+    <h1>圈圈叉叉遊戲</h1>
+    <div id="status">輪到玩家 X</div>
+    <div class="board" id="board">
+        <div class="cell" onclick="makeMove(this, 0)"></div>
+        <div class="cell" onclick="makeMove(this, 1)"></div>
+        <div class="cell" onclick="makeMove(this, 2)"></div>
+        <div class="cell" onclick="makeMove(this, 3)"></div>
+        <div class="cell" onclick="makeMove(this, 4)"></div>
+        <div class="cell" onclick="makeMove(this, 5)"></div>
+        <div class="cell" onclick="makeMove(this, 6)"></div>
+        <div class="cell" onclick="makeMove(this, 7)"></div>
+        <div class="cell" onclick="makeMove(this, 8)"></div>
+    </div>
+    <button onclick="resetGame()">重新開始</button>
+
+    <script>
+        let currentPlayer = "X";
+        let boardState = ["", "", "", "", "", "", "", "", ""];
+        let gameActive = true;
+
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // 橫
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // 直
+            [0, 4, 8], [2, 4, 6]             // 斜
+        ];
+
+        function makeMove(cell, index) {
+            if (boardState[index] !== "" || !gameActive) return;
+
+            boardState[index] = currentPlayer;
+            cell.innerText = currentPlayer;
+            cell.classList.add("taken");
+
+            if (checkWin()) {
+                document.getElementById("status").innerText = `🎉 恭喜！玩家 ${currentPlayer} 獲勝！`;
+                gameActive = false;
+                return;
+            }
+
+            if (!boardState.includes("")) {
+                document.getElementById("status").innerText = "🤝 平手！";
+                gameActive = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            document.getElementById("status").innerText = `輪到玩家 ${currentPlayer}`;
+        }
+
+        function checkWin() {
+            return winConditions.some(condition => {
+                return condition.every(index => boardState[index] === currentPlayer);
+            });
+        }
+
+        function resetGame() {
+            currentPlayer = "X";
+            boardState = ["", "", "", "", "", "", "", "", ""];
+            gameActive = true;
+            document.getElementById("status").innerText = "輪到玩家 X";
+            document.querySelectorAll(".cell").forEach(cell => {
+                cell.innerText = "";
+                cell.classList.remove("taken");
+            });
+        }
+    </script>
+</body>
+</html>
